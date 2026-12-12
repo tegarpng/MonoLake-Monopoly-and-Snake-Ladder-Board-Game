@@ -1,3 +1,5 @@
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -30,9 +32,9 @@ public class Main_Menu extends JPanel{
 		public Main_Menu(Main frame){
 			this.frame = frame;
 			
-			layoutUtama = new GridLayout(3,1,0,8);
+			layoutUtama = new GridLayout(3,1,6,8);
 			layoutAtas = new GridLayout(2,1,0,4);
-			layoutPlay = new GridLayout(1,2,12,0);
+			layoutPlay = new GridLayout(1,2,12,8);
 			layoutMono = new GridLayout(3,1,0,4);
 			layoutSnake = new GridLayout(3,1,0,4);
 			layoutBawah = new FlowLayout(FlowLayout.CENTER, 12, 8);
@@ -51,13 +53,21 @@ public class Main_Menu extends JPanel{
 			panelSnake.setLayout(layoutSnake);
 			panelBawah.setLayout(layoutBawah);
 
-			labelJudul = new JLabel("Katalog Layanan", SwingConstants.CENTER);
+			labelJudul = new JLabel("MonoLake Board Game", SwingConstants.CENTER);
+			labelJudul.setFont(new Font("Helvetica", Font.BOLD, 24));
 			namaMono = new JLabel("Monopoly", SwingConstants.CENTER);
-
 			namaSnake = new JLabel("Snake Ladder", SwingConstants.CENTER);
 
 			tombolMainMonopoly = new JButton("Main Monopoly");
+			tombolMainMonopoly.setSize(new Dimension(500, 500));
+			tombolMainMonopoly.addActionListener(e -> {
+				this.frame.bukaMonopoly(); 
+			});
 			tombolMainSnake = new JButton("Main Snake");
+			tombolMainSnake.setSize(new Dimension(500, 500));
+			tombolMainSnake.addActionListener(e -> {
+				this.frame.bukaSnake(); 
+			});
 
 			panelAtas.add(labelJudul);
 
