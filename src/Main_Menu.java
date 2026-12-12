@@ -59,12 +59,11 @@ public class Main_Menu extends JPanel{
 			namaSnake = new JLabel("Snake Ladder", SwingConstants.CENTER);
 
 			tombolMainMonopoly = new JButton("Main Monopoly");
-			tombolMainMonopoly.setSize(new Dimension(500, 500));
 			tombolMainMonopoly.addActionListener(e -> {
 				this.frame.bukaMonopoly(); 
 			});
+			
 			tombolMainSnake = new JButton("Main Snake");
-			tombolMainSnake.setSize(new Dimension(500, 500));
 			tombolMainSnake.addActionListener(e -> {
 				this.frame.bukaSnake(); 
 			});

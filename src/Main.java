@@ -6,6 +6,7 @@ public class Main extends JFrame{
 	private JPanel panelUtama;
 	private Main_Menu halaman;
 	private MonoPolyMenu halamanMonopoly;
+	private MonoPolyBoard boardMonopoly;
 	private SnakeMenu halamanSnake;
 
 	public Main() {
@@ -15,10 +16,12 @@ public class Main extends JFrame{
 
 		halaman = new Main_Menu(this);
 		halamanMonopoly = new MonoPolyMenu(this);
+		boardMonopoly = new MonoPolyBoard(this);
 		halamanSnake = new SnakeMenu(this);
 
 		panelUtama.add(halaman, "main menu");
 		panelUtama.add(halamanMonopoly, "monopoly");
+		panelUtama.add(boardMonopoly, "monopoly-board");
 		panelUtama.add(halamanSnake, "snake");
 
 		setTitle("Mono-Lake");
@@ -35,6 +38,10 @@ public class Main extends JFrame{
 
 	public void bukaMonopoly() {
         cardLayout.show(panelUtama, "monopoly");
+    }
+
+	public void bukaBoardMonopoly() {
+        cardLayout.show(panelUtama, "monopoly-board");
     }
 
 	public void bukaSnake() {
