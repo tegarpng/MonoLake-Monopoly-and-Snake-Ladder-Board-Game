@@ -7,7 +7,15 @@ public class Main extends JFrame{
 	private Main_Menu halaman;
 	private MonoPolyMenu halamanMonopoly;
 	private MonoPolyBoard boardMonopoly;
+	private MonoLakeBoardPanel boardMonopolyPanel;
 	private SnakeMenu halamanSnake;
+	private InputNamaPlayerPanel halamanInputNama;
+	private static final Color[] DEFAULT_WARNA_PLAYER = {
+        new Color(215, 69, 69),   // Player 1: merah
+        new Color(69, 130, 215),  // Player 2: biru
+        new Color(69, 180, 100),  // Player 3: hijau
+        new Color(215, 170, 50)   // Player 4: kuning
+    };
 
 	public Main() {
 		cardLayout = new CardLayout();
@@ -16,12 +24,10 @@ public class Main extends JFrame{
 
 		halaman = new Main_Menu(this);
 		halamanMonopoly = new MonoPolyMenu(this);
-		boardMonopoly = new MonoPolyBoard(this);
 		halamanSnake = new SnakeMenu(this);
 
 		panelUtama.add(halaman, "main menu");
 		panelUtama.add(halamanMonopoly, "monopoly");
-		panelUtama.add(boardMonopoly, "monopoly-board");
 		panelUtama.add(halamanSnake, "snake");
 
 		setTitle("Mono-Lake");
@@ -40,9 +46,30 @@ public class Main extends JFrame{
         cardLayout.show(panelUtama, "monopoly");
     }
 
-	public void bukaBoardMonopoly() {
+	public void bukaBoardMonopoly(int jumlahPlayer, String[] namaPlayer) {
+		if(boardMonopoly != null){
+			panelUtama.remove(boardMonopoly);
+		}
+		boardMonopoly = new MonoPolyBoard(this, jumlahPlayer, namaPlayer);
+		boardMonopolyPanel = new MonoLakeBoardPanel(jumlahPlayer, DEFAULT_WARNA_PLAYER);
+		panelUtama.add(boardMonopoly, "monopoly-board");
         cardLayout.show(panelUtama, "monopoly-board");
     }
+
+
+	public void bukaInputNama(int jumlahPlayer) {
+		if (halamanInputNama != null) {
+			panelUtama.remove(halamanInputNama);
+		}
+
+		halamanInputNama = new InputNamaPlayerPanel(
+			this,jumlahPlayer
+		);
+
+		panelUtama.add(halamanInputNama, "input-nama");
+		cardLayout.show(panelUtama, "input-nama");
+		panelUtama.repaint();
+	}
 
 	public void bukaSnake() {
         cardLayout.show(panelUtama, "snake");

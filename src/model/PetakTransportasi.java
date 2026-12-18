@@ -6,7 +6,7 @@ public class PetakTransportasi extends PetakAset {
     private static final int[] TARIF_SEWA = {0, 250, 500, 1000, 2000};
 
     public PetakTransportasi(int nomorPetak, String nama) {
-        super(nomorPetak, nama, 2000, 1000, 1100, new Color(55, 71, 79));
+        super(nomorPetak, nama, nomorPetak, nomorPetak, nomorPetak, Color.WHITE);
     }
 
     @Override
