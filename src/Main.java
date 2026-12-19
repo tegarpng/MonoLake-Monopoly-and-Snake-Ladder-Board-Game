@@ -9,8 +9,9 @@ public class Main extends JFrame{
 	private MonoPolyBoard boardMonopoly;
 	private MonoLakeBoardPanel boardMonopolyPanel;
 	private SnakeMenu halamanSnake;
+	private SnakeGameBoard boardSnake;
 	private InputNamaPlayerPanel halamanInputNama;
-	private static final Color[] DEFAULT_WARNA_PLAYER = {
+	static final Color[] DEFAULT_WARNA_PLAYER = {
         new Color(215, 69, 69),   // Player 1: merah
         new Color(69, 130, 215),  // Player 2: biru
         new Color(69, 180, 100),  // Player 3: hijau
@@ -74,6 +75,33 @@ public class Main extends JFrame{
 	public void bukaSnake() {
         cardLayout.show(panelUtama, "snake");
     }
+
+	public void bukaInputNamaSnake(int mapIndex, int jumlahPlayer) {
+		if (halamanInputNama != null) {
+			panelUtama.remove(halamanInputNama);
+		}
+
+		halamanInputNama = new InputNamaPlayerPanel(
+			this, jumlahPlayer,
+			nama -> bukaBoardSnake(mapIndex, jumlahPlayer, nama),
+			this::bukaSnake
+		);
+
+		panelUtama.add(halamanInputNama, "input-nama");
+		cardLayout.show(panelUtama, "input-nama");
+		panelUtama.repaint();
+	}
+
+	public void bukaBoardSnake(int mapIndex, int jumlahPlayer, String[] namaPlayer) {
+		if (boardSnake != null) {
+			panelUtama.remove(boardSnake);
+		}
+		boardSnake = new SnakeGameBoard(this, mapIndex, jumlahPlayer, namaPlayer);
+		panelUtama.add(boardSnake, "snake-board");
+		cardLayout.show(panelUtama, "snake-board");
+		panelUtama.revalidate();
+		panelUtama.repaint();
+	}
 
 	public static void main(String[] args) {
 		Main aplikasi;

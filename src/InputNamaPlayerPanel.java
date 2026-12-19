@@ -20,9 +20,22 @@ public class InputNamaPlayerPanel extends JPanel {
     private final JButton btnLanjut = new JButton("Lanjut");
     private MonoPolyMenu board;
     private final Main frame;
+    private final java.util.function.Consumer<String[]> onSelesai;
+    private final Runnable onBatal;
 
+    /** Untuk Monopoly (perilaku lama tidak berubah). */
     public InputNamaPlayerPanel(Main frame, int jumlahPlayer) {
+        this(frame, jumlahPlayer,
+            nama -> frame.bukaBoardMonopoly(Math.max(2, Math.min(4, jumlahPlayer)), nama),
+            frame::bukaMonopoly);
+    }
+
+    /** Versi umum: aksi saat selesai / batal ditentukan pemanggil (dipakai Ular Tangga). */
+    public InputNamaPlayerPanel(Main frame, int jumlahPlayer,
+                                java.util.function.Consumer<String[]> onSelesai, Runnable onBatal) {
         this.frame = frame;
+        this.onSelesai = onSelesai;
+        this.onBatal = onBatal;
         this.jumlahPlayer = Math.max(2, Math.min(4, jumlahPlayer));
         this.namaHasil = new String[this.jumlahPlayer];
 
@@ -61,7 +74,7 @@ public class InputNamaPlayerPanel extends JPanel {
 
         add(card);
 
-        btnBatal.addActionListener(e -> frame.bukaMonopoly());
+        btnBatal.addActionListener(e -> this.onBatal.run());
         btnLanjut.addActionListener(e -> simpanDanLanjut());
         fieldNama.addActionListener(e -> simpanDanLanjut());
 
@@ -83,7 +96,7 @@ public class InputNamaPlayerPanel extends JPanel {
         if (indexAktif < jumlahPlayer - 1) {
             tampilkanStep(indexAktif + 1);
         } else {
-            this.frame.bukaBoardMonopoly(jumlahPlayer, namaHasil);
+            this.onSelesai.accept(namaHasil);
         }
     }
 }
