@@ -22,4 +22,11 @@ public class PetakUtilitas extends PetakAset {
         int pengali = (jumlah >= 2) ? 100 : 40;
         return pengali * Math.max(2, totalDadu);
     }
+
+    public static PetakUtilitas[] buatPetakUtilitas(){
+        return new PetakUtilitas[]{
+            new PetakUtilitas(12, "Listrik"),
+            new PetakUtilitas(28, "Air"),
+        };
+    }
 }
