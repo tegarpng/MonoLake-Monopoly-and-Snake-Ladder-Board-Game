@@ -12,6 +12,7 @@ public class MonoPolyBoard extends JPanel {
     private Main frame;
 
     private int jumlahPlayer;
+    private int pemainAktif;
     private JPanel[] panelPlayer;
     private JLabel[] labelNama;
     private JLabel[] labelUang;
@@ -100,6 +101,15 @@ public class MonoPolyBoard extends JPanel {
                 : "Player " + (i + 1);
             panelPlayer[i] = buatCardPlayer(i, nama, "$2.500");
             panelSampingTengah.add(panelPlayer[i]);
+        }
+        for (int i = 0; i < this.jumlahPlayer; i++) {
+            boolean giliranAktif = i == pemainAktif;
+            panelPlayer[i].setBorder(BorderFactory.createLineBorder(
+                giliranAktif ? Color.YELLOW : Color.BLACK,
+                giliranAktif ? 3 : 2
+            ));
+            tombolKocok[i].setVisible(giliranAktif);
+            tombolCek[i].setVisible(giliranAktif);
         }
 
         add(panelBoard, BorderLayout.CENTER);
