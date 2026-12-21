@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import javax.swing.*;
 import model.PetakNegara;
 import model.PetakNegaraData;
+import model.PetakUjung;
 
 public class MonoLakeBoardPanel extends JPanel {
     public static final int JUMLAH_PETAK = 40;
@@ -16,6 +17,7 @@ public class MonoLakeBoardPanel extends JPanel {
     private final int[] posisiPlayer;
     private final Color[] warnaPlayer;
     private final PetakNegara[] petakNegara = new PetakNegara[JUMLAH_PETAK];
+    private final PetakUjung[] petakUjung = new PetakUjung[JUMLAH_PETAK];
 
     private int petakHover = -1;
     private Consumer<Integer> onPetakDiklik;
@@ -35,6 +37,9 @@ public class MonoLakeBoardPanel extends JPanel {
         }
         for (PetakNegara petak : PetakNegaraData.buatDaftarPetakNegara()) {
             petakNegara[petak.getNomorPetak()] = petak;
+        }
+        for (PetakUjung petak : PetakUjung.buatPetakUjung()) {
+            petakUjung[petak.getNomorPetak()] = petak;
         }
 
         MouseAdapter mouseHandler = new MouseAdapter() {
@@ -227,6 +232,7 @@ public class MonoLakeBoardPanel extends JPanel {
         g2.fillRect(r.x, r.y, r.width, r.height);
 
         PetakNegara data = petakNegara[index];
+        PetakUjung ujung = petakUjung[index];
         Color strip = warnaStripDiatur[index]
             ? warnaStripOverride[index]
             : data == null ? null : data.getWarnaHeader();
@@ -245,7 +251,9 @@ public class MonoLakeBoardPanel extends JPanel {
         }
 
         if (data != null) {
-            gambarLabelNegara(g2, data, r, index);
+            gambarLabelPetak(g2, data.getNama(), data.getHarga(), r, index);
+        }else if(ujung != null){
+            gambarLabelPetak(g2, ujung.getNama(), ujung.getNomorPetak(), r, index);
         }
 
         int pemilik = pemilikDummy[index];
@@ -258,7 +266,7 @@ public class MonoLakeBoardPanel extends JPanel {
         g2.setStroke(new BasicStroke(hover ? 2.5f : 1.5f));
         g2.drawRect(r.x, r.y, r.width, r.height);
 
-        if (data == null) {
+        if (data == null && ujung == null) {
             g2.setColor(new Color(65, 65, 65));
             g2.setFont(new Font("SansSerif", Font.BOLD, 11));
             String label = "#" + index;
@@ -268,7 +276,7 @@ public class MonoLakeBoardPanel extends JPanel {
         }
     }
 
-    private void gambarLabelNegara(Graphics2D g2, PetakNegara data, Rectangle r, int index) {
+    private void gambarLabelPetak(Graphics2D g2, String nama, int harga, Rectangle r, int index) {
         int stripSize = Math.max(10, Math.round(Math.min(r.width, r.height) * 0.22f));
         Rectangle areaTeks = new Rectangle(r);
         if (index >= 1 && index <= 9) {
@@ -290,8 +298,7 @@ public class MonoLakeBoardPanel extends JPanel {
         int fontSize = Math.max(7, Math.min(9, Math.min(areaTeks.width / 5, areaTeks.height / 5)));
         g2.setFont(new Font("SansSerif", Font.BOLD, fontSize));
         FontMetrics metrics = g2.getFontMetrics();
-        String nama = data.getNama();
-        String harga = "$" + data.getHarga();
+        String labelHarga = "$" + harga;
         int y = areaTeks.y + Math.max(metrics.getAscent(),
             (areaTeks.height - metrics.getHeight() * 2) / 2 + metrics.getAscent());
 
@@ -299,8 +306,8 @@ public class MonoLakeBoardPanel extends JPanel {
         int xNama = areaTeks.x + (areaTeks.width - metrics.stringWidth(nama)) / 2;
         g2.drawString(nama, xNama, y);
         y += metrics.getHeight();
-        int xHarga = areaTeks.x + (areaTeks.width - metrics.stringWidth(harga)) / 2;
-        g2.drawString(harga, xHarga, y);
+        int xHarga = areaTeks.x + (areaTeks.width - metrics.stringWidth(labelHarga)) / 2;
+        g2.drawString(labelHarga, xHarga, y);
     }
 
     private void gambarAreaTengah(Graphics2D g2, int ox, int oy, int ukuran) {

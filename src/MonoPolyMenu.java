@@ -71,11 +71,11 @@ public class MonoPolyMenu extends JPanel {
 			this.frame.bukaInputNama(jumlahPlayerDipilih);
 		});
 
-		panelKartu2 = buatKartu("2 Player", "Deskripsi dummy",
+		panelKartu2 = buatKartu("2 Player", "Duel cepat 1 lawan 1. Cocok untuk sesi singkat dan adu strategi langsung.",
 				new Color(215, 69, 69), tombolWith2Player);
-		panelKartu3 = buatKartu("3 Player", "Deskripsi dummy",
+		panelKartu3 = buatKartu("3 Player", "Dinamika negosiasi lebih ramai dengan keseimbangan modal dan properti.",
 				new Color(69, 130, 215), tombolWith3Player);
-		panelKartu4 = buatKartu("4 Player", "Deskripsi dummy",
+		panelKartu4 = buatKartu("4 Player", "Pengalaman klasik penuh. Lelang, pajak, dan perebutan blok lebih kompetitif.",
 				new Color(69, 180, 100), tombolWith4Player);
 
 		// pilihan jumlah pemain disusun dengan GridLayout (1 baris, 3 kolom sama lebar)
@@ -107,15 +107,15 @@ public class MonoPolyMenu extends JPanel {
 
 		JLabel labelJudulKartu = new JLabel(judul, SwingConstants.CENTER);
 		labelJudulKartu.setFont(new Font("Helvetica", Font.BOLD, 20));
-		labelJudulKartu.setForeground(warnaAksen);
+		labelJudulKartu.setForeground(Color.WHITE);
+		labelJudulKartu.setBackground(warnaAksen);
+		labelJudulKartu.setOpaque(true);
 		k.gridy = 0;
 		k.weighty = 0;
 		k.insets = new Insets(0, 0, 8, 0);
 		kartu.add(labelJudulKartu, k);
 
-		JLabel labelDeskripsi = new JLabel(
-				"<html><div style='text-align:center'>" + deskripsi + "</div></html>",
-				SwingConstants.CENTER);
+		JLabel labelDeskripsi = new JLabel(deskripsi,SwingConstants.CENTER);
 		k.gridy = 1;
 		k.weighty = 1; // sisa ruang vertikal untuk deskripsi, tombol tetap di bawah
 		k.fill = GridBagConstraints.BOTH;
