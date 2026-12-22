@@ -4,7 +4,6 @@ import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import javax.swing.*;
 import model.PetakNegara;
-import model.PetakNegaraData;
 import model.PetakUjung;
 
 public class MonoLakeBoardPanel extends JPanel {
@@ -35,7 +34,7 @@ public class MonoLakeBoardPanel extends JPanel {
         for (int i = 0; i < JUMLAH_PETAK; i++) {
             pemilikDummy[i] = -1;
         }
-        for (PetakNegara petak : PetakNegaraData.buatDaftarPetakNegara()) {
+        for (PetakNegara petak : PetakNegara.buatDaftarPetakNegara()) {
             petakNegara[petak.getNomorPetak()] = petak;
         }
         for (PetakUjung petak : PetakUjung.buatPetakUjung()) {

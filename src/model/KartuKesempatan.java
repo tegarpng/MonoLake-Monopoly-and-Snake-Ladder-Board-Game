@@ -1,8 +1,8 @@
 package model;
 
 public class KartuKesempatan extends Kartu {
-	public KartuKesempatan(int id, String judul, String deskripsi, int tipeEfek, int nilai) {
-        super(id, judul, deskripsi, tipeEfek, nilai);
+	public KartuKesempatan(int id, String judul, String tipeEfek, int nilai, String deskripsi) {
+        super(id, judul, tipeEfek, nilai, deskripsi);
     }
 
 	@Override

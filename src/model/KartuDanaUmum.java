@@ -2,8 +2,8 @@ package model;
 
 public class KartuDanaUmum extends Kartu {
 
-    public KartuDanaUmum(int id, String judul, String deskripsi, int tipeEfek, int nilai) {
-        super(id, judul, deskripsi, tipeEfek, nilai);
+    public KartuDanaUmum(int id, String judul, String tipeEfek, int nilai, String deskripsi) {
+        super(id, judul, tipeEfek, nilai, deskripsi);
     }
 
     @Override
