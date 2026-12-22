@@ -69,8 +69,59 @@ public class SnakeGameBoard extends JPanel {
 
     private void muatGambarDadu() {
         for (int x = 0; x < 6; x++) {
-            gambarDadu[x] = new ImageIcon("asset/" + (x + 1) + ".png");
+            String namaFile = (x + 1) + ".png";
+            java.io.File f1 = new java.io.File("asset/" + namaFile);
+            java.io.File f2 = new java.io.File("../asset/" + namaFile);
+            java.net.URL url = getClass().getResource("/asset/" + namaFile);
+
+            if (f1.exists()) {
+                gambarDadu[x] = new ImageIcon(f1.getAbsolutePath());
+            } else if (f2.exists()) {
+                gambarDadu[x] = new ImageIcon(f2.getAbsolutePath());
+            } else if (url != null) {
+                gambarDadu[x] = new ImageIcon(url);
+            } else {
+                gambarDadu[x] = buatGambarDadu(x + 1);
+            }
         }
+    }
+
+    /** Fallback: menggambar ikon dadu 46x46 secara langsung jika asset PNG tidak terbaca. */
+    private ImageIcon buatGambarDadu(int angka) {
+        int s = 46;
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(
+            s, s, java.awt.image.BufferedImage.TYPE_INT_ARGB
+        );
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g.setColor(Color.WHITE);
+        g.fillRoundRect(1, 1, s - 3, s - 3, 10, 10);
+        g.setColor(new Color(50, 50, 50));
+        g.setStroke(new BasicStroke(2f));
+        g.drawRoundRect(1, 1, s - 3, s - 3, 10, 10);
+
+        int d = 8;
+        int l = 8, m = 19, r = 30;
+        g.setColor(new Color(30, 30, 30));
+        if (angka == 1 || angka == 3 || angka == 5) {
+            g.fillOval(m, m, d, d);
+        }
+        if (angka >= 2) {
+            g.fillOval(l, l, d, d);
+            g.fillOval(r, r, d, d);
+        }
+        if (angka >= 4) {
+            g.fillOval(r, l, d, d);
+            g.fillOval(l, r, d, d);
+        }
+        if (angka == 6) {
+            g.fillOval(l, m, d, d);
+            g.fillOval(r, m, d, d);
+        }
+
+        g.dispose();
+        return new ImageIcon(img);
     }
 
 

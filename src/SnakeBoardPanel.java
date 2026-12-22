@@ -6,7 +6,7 @@ import model.SnakeMap;
 public class SnakeBoardPanel extends JPanel {
     private static final int N = SnakeMap.UKURAN;
 
-    private static final boolean TAMPILKAN_ANGKA = false;
+    private static final boolean TAMPILKAN_ANGKA = true;
     private static final double TINGGI_START = 1.1;   
     private static final Color[] WARNA_ULAR = {
         new Color(200, 60, 60), new Color(60, 150, 90), new Color(140, 80, 170),
