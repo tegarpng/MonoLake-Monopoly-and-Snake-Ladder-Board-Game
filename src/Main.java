@@ -1,7 +1,7 @@
 import java.awt.*;
 import javax.swing.*;
 
-public class Main extends JFrame{
+public class Main extends JFrame {
 	private CardLayout cardLayout;
 	private JPanel panelUtama;
 	private Main_Menu halaman;
@@ -11,17 +11,19 @@ public class Main extends JFrame{
 	private SnakeMenu halamanSnake;
 	private SnakeGameBoard boardSnake;
 	private InputNamaPlayerPanel halamanInputNama;
+	private volatile Thread threadMasukGame;
+
 	static final Color[] DEFAULT_WARNA_PLAYER = {
-        new Color(215, 69, 69),   // Player 1: merah
-        new Color(69, 130, 215),  // Player 2: biru
-        new Color(69, 180, 100),  // Player 3: hijau
-        new Color(215, 170, 50)   // Player 4: kuning
-    };
+		new Color(215, 69, 69),   // Player 1: merah
+		new Color(69, 130, 215),  // Player 2: biru
+		new Color(69, 180, 100),  // Player 3: hijau
+		new Color(215, 170, 50)   // Player 4: kuning
+	};
 
 	public Main() {
 		cardLayout = new CardLayout();
 		panelUtama = new JPanel();
-		panelUtama.setLayout (cardLayout);
+		panelUtama.setLayout(cardLayout);
 
 		halaman = new Main_Menu(this);
 		halamanMonopoly = new MonoPolyMenu(this);
@@ -39,24 +41,47 @@ public class Main extends JFrame{
 		add(panelUtama);
 	}
 
+	/** Menghentikan thread transisi game sebelumnya jika masih berjalan. */
+	private void hentikanThreadMasukGame() {
+		Thread t = threadMasukGame;
+		if (t != null && t.isAlive()) {
+			t.interrupt();
+		}
+	}
+
 	public void bukaKMainMenu() {
-        cardLayout.show(panelUtama, "main menu");
-    }
+		hentikanThreadMasukGame();
+		cardLayout.show(panelUtama, "main menu");
+	}
 
 	public void bukaMonopoly() {
-        cardLayout.show(panelUtama, "monopoly");
-    }
+		cardLayout.show(panelUtama, "monopoly");
+	}
 
 	public void bukaBoardMonopoly(int jumlahPlayer, String[] namaPlayer) {
-		if(boardMonopoly != null){
-			panelUtama.remove(boardMonopoly);
-		}
-		boardMonopoly = new MonoPolyBoard(this, jumlahPlayer, namaPlayer);
-		boardMonopolyPanel = new MonoLakeBoardPanel(jumlahPlayer, DEFAULT_WARNA_PLAYER);
-		panelUtama.add(boardMonopoly, "monopoly-board");
-        cardLayout.show(panelUtama, "monopoly-board");
-    }
+		hentikanThreadMasukGame();
+		String[] salinanNama = (namaPlayer != null) ? namaPlayer.clone() : null;
 
+		Thread t = new Thread(() -> {
+			if (Thread.currentThread().isInterrupted()) {
+				return;
+			}
+			SwingUtilities.invokeLater(() -> {
+				if (boardMonopoly != null) {
+					panelUtama.remove(boardMonopoly);
+				}
+				boardMonopoly = new MonoPolyBoard(this, jumlahPlayer, salinanNama);
+				boardMonopolyPanel = new MonoLakeBoardPanel(jumlahPlayer, DEFAULT_WARNA_PLAYER);
+				panelUtama.add(boardMonopoly, "monopoly-board");
+				cardLayout.show(panelUtama, "monopoly-board");
+				panelUtama.revalidate();
+				panelUtama.repaint();
+			});
+		}, "Thread-Masuk-Monopoly");
+
+		threadMasukGame = t;
+		t.start();
+	}
 
 	public void bukaInputNama(int jumlahPlayer) {
 		if (halamanInputNama != null) {
@@ -64,7 +89,7 @@ public class Main extends JFrame{
 		}
 
 		halamanInputNama = new InputNamaPlayerPanel(
-			this,jumlahPlayer
+			this, jumlahPlayer
 		);
 
 		panelUtama.add(halamanInputNama, "input-nama");
@@ -73,8 +98,8 @@ public class Main extends JFrame{
 	}
 
 	public void bukaSnake() {
-        cardLayout.show(panelUtama, "snake");
-    }
+		cardLayout.show(panelUtama, "snake");
+	}
 
 	public void bukaInputNamaSnake(int mapIndex, int jumlahPlayer) {
 		if (halamanInputNama != null) {
@@ -93,19 +118,33 @@ public class Main extends JFrame{
 	}
 
 	public void bukaBoardSnake(int mapIndex, int jumlahPlayer, String[] namaPlayer) {
-		if (boardSnake != null) {
-			panelUtama.remove(boardSnake);
-		}
-		boardSnake = new SnakeGameBoard(this, mapIndex, jumlahPlayer, namaPlayer);
-		panelUtama.add(boardSnake, "snake-board");
-		cardLayout.show(panelUtama, "snake-board");
-		panelUtama.revalidate();
-		panelUtama.repaint();
+		hentikanThreadMasukGame();
+		String[] salinanNama = (namaPlayer != null) ? namaPlayer.clone() : null;
+
+		Thread t = new Thread(() -> {
+			if (Thread.currentThread().isInterrupted()) {
+				return;
+			}
+			SwingUtilities.invokeLater(() -> {
+				if (boardSnake != null) {
+					panelUtama.remove(boardSnake);
+				}
+				boardSnake = new SnakeGameBoard(this, mapIndex, jumlahPlayer, salinanNama);
+				panelUtama.add(boardSnake, "snake-board");
+				cardLayout.show(panelUtama, "snake-board");
+				panelUtama.revalidate();
+				panelUtama.repaint();
+			});
+		}, "Thread-Masuk-Snake");
+
+		threadMasukGame = t;
+		t.start();
 	}
 
 	public static void main(String[] args) {
-		Main aplikasi;
-		aplikasi = new Main();
-		aplikasi.setVisible(true);
+		SwingUtilities.invokeLater(() -> {
+			Main aplikasi = new Main();
+			aplikasi.setVisible(true);
+		});
 	}
 }

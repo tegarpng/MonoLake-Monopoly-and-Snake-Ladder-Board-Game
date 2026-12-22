@@ -93,7 +93,7 @@ public class SnakeBoardPanel extends JPanel {
             }
             repaint();
             Thread.sleep(jeda);
-        }
+        } 
     }
 
 
