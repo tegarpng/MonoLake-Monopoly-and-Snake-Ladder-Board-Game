@@ -103,6 +103,18 @@ public class MonoLakeBoardPanel extends JPanel {
         this.onKartuDiklik = listener;
     }
 
+    public model.Petak getPetak(int index) {
+        if (index < 0 || index >= JUMLAH_PETAK) {
+            return null;
+        }
+        if (petakNegara[index] != null) return petakNegara[index];
+        if (petakTransportasi[index] != null) return petakTransportasi[index];
+        if (petakUtilitas[index] != null) return petakUtilitas[index];
+        if (petakPajak[index] != null) return petakPajak[index];
+        if (petakKartu[index] != null) return petakKartu[index];
+        return petakUjung[index];
+    }
+
     public String getNamaPetak(int index) {
         if (petakNegara[index] != null) {
             return petakNegara[index].getNama();
