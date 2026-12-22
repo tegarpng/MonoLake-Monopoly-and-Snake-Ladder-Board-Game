@@ -82,6 +82,16 @@ public class MonoLakeBoardPanel extends JPanel {
         this.onKartuDiklik = listener;
     }
 
+    public String getNamaPetak(int index) {
+        if (petakNegara[index] != null) {
+            return petakNegara[index].getNama();
+        }
+        if (petakUjung[index] != null) {
+            return petakUjung[index].getNama();
+        }
+        return "petak #" + index;
+    }
+
     public int getPosisiPlayer(int playerIndex) {
         return posisiPlayer[playerIndex];
     }

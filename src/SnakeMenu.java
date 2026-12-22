@@ -1,4 +1,6 @@
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.*;
 import model.SnakeMap;
 import model.SnakeMapData;
@@ -106,6 +108,15 @@ public class SnakeMenu extends JPanel {
 		k.gridy = 3;
 		k.insets = new Insets(0, 0, 0, 0);
 		kartu.add(pilih, k);
+		MouseAdapter klikKartu = new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent e) {
+				pilih.doClick();
+			}
+		};
+		for (Component komponen : new Component[] {kartu, preview, nama, info}) {
+			komponen.addMouseListener(klikKartu);
+		}
 		return kartu;
 	}
 
