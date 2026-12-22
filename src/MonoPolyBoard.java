@@ -1,8 +1,8 @@
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import javax.swing.*;
-import java.util.List;
 import thread.DaduThread;
 import thread.GerakBidakThread;
 
@@ -217,7 +217,7 @@ public class MonoPolyBoard extends JPanel {
             (d1, d2) -> {
                 labelDadu1[idx].setIcon(dadu[d1 - 1]);
                 labelDadu2[idx].setIcon(dadu[d2 - 1]);
-                boolean kembar = (d1 == d2);
+                boolean kembar = (d1 == 6 && d2 == 6);
                 tulisLog(labelNama[idx].getText() + " dapat dadu " + d1 + " + " + d2 + " = " + (d1 + d2));
                 gerakkanBidak(idx, d1 + d2, kembar);
             }
@@ -286,7 +286,7 @@ public class MonoPolyBoard extends JPanel {
                 }
                 tulisLog(nama + " berhenti di " + panelMonoPoly.getNamaPetak(posisiAkhir));
                 if (kembar) {
-                    tulisLog(nama + " dapat dadu kembar, kocok lagi!");
+                tulisLog(labelNama[idx].getText() + " dapat dadu 6 & 6, lanjut main!");
                 } else {
                     pemainAktif = (pemainAktif + 1) % jumlahPlayer;
                     tulisLog("Giliran: " + labelNama[pemainAktif].getText());
