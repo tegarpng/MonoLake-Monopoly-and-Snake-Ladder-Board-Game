@@ -69,6 +69,12 @@ public class MonoPolyBoard extends JPanel {
         panelBoard = new JPanel(new BorderLayout());
         panelBoard.setBackground(new Color(214, 214, 214));
         panelMonoPoly = new MonoLakeBoardPanel(this.jumlahPlayer, warnaPlayer);
+        panelMonoPoly.setOnPetakDiklik(index -> {
+            model.Petak p = panelMonoPoly.getPetak(index);
+            if (p != null) {
+                new DialogInfoPetak(frame, p).setVisible(true);
+            }
+        });
         panelBoard.add(panelMonoPoly);
 
         for (int x = 0; x < 6; x++) {
