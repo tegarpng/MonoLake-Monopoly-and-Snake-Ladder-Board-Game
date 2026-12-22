@@ -296,17 +296,23 @@ public class MonoLakeBoardPanel extends JPanel {
 
         int fontSize = Math.max(7, Math.min(9, Math.min(areaTeks.width / 5, areaTeks.height / 5)));
         g2.setFont(new Font("SansSerif", Font.BOLD, fontSize));
-        FontMetrics metrics = g2.getFontMetrics();
-        String labelHarga = "$" + harga;
-        int y = areaTeks.y + Math.max(metrics.getAscent(),
-            (areaTeks.height - metrics.getHeight() * 2) / 2 + metrics.getAscent());
+            FontMetrics metrics = g2.getFontMetrics();
+            boolean tampilHarga = petakUjung[index] == null
+                && !nama.toLowerCase().contains("pajak");
+            int jumlahBaris = tampilHarga ? 2 : 1;
+            int y = areaTeks.y + Math.max(metrics.getAscent(),
+                (areaTeks.height - metrics.getHeight() * jumlahBaris) / 2 + metrics.getAscent());
 
-        g2.setColor(new Color(35, 35, 35));
-        int xNama = areaTeks.x + (areaTeks.width - metrics.stringWidth(nama)) / 2;
-        g2.drawString(nama, xNama, y);
-        y += metrics.getHeight();
-        int xHarga = areaTeks.x + (areaTeks.width - metrics.stringWidth(labelHarga)) / 2;
-        g2.drawString(labelHarga, xHarga, y);
+            g2.setColor(new Color(35, 35, 35));
+            int xNama = areaTeks.x + (areaTeks.width - metrics.stringWidth(nama)) / 2;
+            g2.drawString(nama, xNama, y);
+
+            if (tampilHarga) {
+                String labelHarga = "$" + harga;
+                y += metrics.getHeight();
+                int xHarga = areaTeks.x + (areaTeks.width - metrics.stringWidth(labelHarga)) / 2;
+                g2.drawString(labelHarga, xHarga, y);
+            }
     }
 
     private void gambarAreaTengah(Graphics2D g2, int ox, int oy, int ukuran) {
