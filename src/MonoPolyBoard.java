@@ -1,6 +1,8 @@
 import java.awt.*;
 import java.util.Random;
 import javax.swing.*;
+import thread.DaduThread;
+import thread.GerakBidakThread;
 
 public class MonoPolyBoard extends JPanel {
     private JPanel panelBoard;
@@ -14,6 +16,9 @@ public class MonoPolyBoard extends JPanel {
 
     private int jumlahPlayer;
     private int pemainAktif;
+    private boolean sedangAnimasi = false;
+    private DaduThread daduThreadAktif;
+    private GerakBidakThread gerakThreadAktif;
     private JPanel[] panelPlayer;
     private JLabel[] labelNama;
     private JLabel[] labelUang;
@@ -56,6 +61,10 @@ public class MonoPolyBoard extends JPanel {
         panelMonoPoly = new MonoLakeBoardPanel(this.jumlahPlayer, warnaPlayer);
         panelBoard.add(panelMonoPoly);
 
+        for (int x = 0; x < 6; x++) {
+            dadu[x] = new ImageIcon("asset/" + (x + 1) + ".png");
+        }
+
         // 2. Panel samping di sebelah kanan
         panelSamping = new JPanel(new GridBagLayout());
         panelSamping.setPreferredSize(new Dimension(300, 0));
@@ -92,6 +101,7 @@ public class MonoPolyBoard extends JPanel {
                 JOptionPane.QUESTION_MESSAGE
             );
             if (result == JOptionPane.OK_OPTION) {
+                hentikanThreadAktif();
                 this.frame.bukaKMainMenu();
             }
         });
@@ -105,6 +115,7 @@ public class MonoPolyBoard extends JPanel {
             panelPlayer[i] = buatCardPlayer(i, nama, "$2.500");
             panelSampingTengah.add(panelPlayer[i]);
         }
+<<<<<<< HEAD
             areaLog = new JTextArea(7, 20);
             areaLog.setEditable(false);
             areaLog.setLineWrap(true);
@@ -112,6 +123,9 @@ public class MonoPolyBoard extends JPanel {
             JScrollPane scroll = new JScrollPane(areaLog);
             scroll.setBorder(BorderFactory.createTitledBorder("Log Aktivitas"));
             panelSampingBawah.add(scroll);
+=======
+        perbaruiTampilanGiliran();
+>>>>>>> c756d2c7abe86ec82a2e9df3cdc8506647bdacc4
 
             updateGiliran();
             tulisLog("Giliran pertama: " + labelNama[pemainAktif].getText());
@@ -127,9 +141,12 @@ public class MonoPolyBoard extends JPanel {
         card.setPreferredSize(new Dimension(280, 100));
         card.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
 
+<<<<<<< HEAD
         for (int x = 0; x < 6; x++) {
             dadu[x] = new ImageIcon("asset/" + (x + 1) + ".png");
         }
+=======
+>>>>>>> c756d2c7abe86ec82a2e9df3cdc8506647bdacc4
         labelDadu1[i] = new JLabel(dadu[0], SwingConstants.CENTER);
         labelDadu2[i] = new JLabel(dadu[0], SwingConstants.CENTER);
 
@@ -167,7 +184,11 @@ public class MonoPolyBoard extends JPanel {
         tombolCek[i] = new JButton("Properti");
 
         final int idx = i;
+<<<<<<< HEAD
         tombolKocok[i].addActionListener(e -> kocok(idx));
+=======
+        tombolKocok[i].addActionListener(e -> kocokDadu(idx));
+>>>>>>> c756d2c7abe86ec82a2e9df3cdc8506647bdacc4
 
         tombolKocok[i].setMargin(new Insets(2, 6, 2, 6));
         tombolCek[i].setMargin(new Insets(2, 6, 2, 6));
@@ -185,6 +206,7 @@ public class MonoPolyBoard extends JPanel {
         return card;
     }
 
+<<<<<<< HEAD
         private void kocok(int i) {
         int dadu1 = acak.nextInt(6) + 1;
         int dadu2 = acak.nextInt(6) + 1;
@@ -208,17 +230,82 @@ public class MonoPolyBoard extends JPanel {
     private void updateGiliran() {
         for (int i = 0; i < jumlahPlayer; i++) {
             boolean giliranAktif = i == pemainAktif;
+=======
+    private void kocokDadu(int idx) {
+        if (sedangAnimasi || idx != pemainAktif) {
+            return;
+        }
+        sedangAnimasi = true;
+        tombolKocok[idx].setEnabled(false);
+
+        daduThreadAktif = new DaduThread(
+            (d1, d2) -> {
+                labelDadu1[idx].setIcon(dadu[d1 - 1]);
+                labelDadu2[idx].setIcon(dadu[d2 - 1]);
+            },
+            (d1, d2) -> {
+                labelDadu1[idx].setIcon(dadu[d1 - 1]);
+                labelDadu2[idx].setIcon(dadu[d2 - 1]);
+                boolean kembar = (d1 == d2);
+                gerakkanBidak(idx, d1 + d2, kembar);
+            }
+        );
+        daduThreadAktif.start();
+    }
+
+    private void gerakkanBidak(int idx, int langkah, boolean kembar) {
+        List<Integer> rute = new ArrayList<>();
+        int pos = panelMonoPoly.getPosisiPlayer(idx);
+        for (int i = 1; i <= langkah; i++) {
+            pos = (pos + 1) % MonoLakeBoardPanel.JUMLAH_PETAK;
+            rute.add(pos);
+        }
+
+        gerakThreadAktif = new GerakBidakThread(
+            rute,
+            150,
+            posisiBaru -> panelMonoPoly.setPosisiPlayer(idx, posisiBaru),
+            () -> {
+                sedangAnimasi = false;
+                if (!kembar) {
+                    pemainAktif = (pemainAktif + 1) % jumlahPlayer;
+                }
+                perbaruiTampilanGiliran();
+            }
+        );
+        gerakThreadAktif.start();
+    }
+
+    private void perbaruiTampilanGiliran() {
+        for (int i = 0; i < this.jumlahPlayer; i++) {
+            boolean giliranAktif = (i == pemainAktif);
+>>>>>>> c756d2c7abe86ec82a2e9df3cdc8506647bdacc4
             panelPlayer[i].setBorder(BorderFactory.createLineBorder(
                 giliranAktif ? Color.YELLOW : Color.BLACK,
                 giliranAktif ? 3 : 2
             ));
             tombolKocok[i].setVisible(giliranAktif);
+<<<<<<< HEAD
+=======
+            tombolKocok[i].setEnabled(giliranAktif && !sedangAnimasi);
+>>>>>>> c756d2c7abe86ec82a2e9df3cdc8506647bdacc4
             tombolCek[i].setVisible(giliranAktif);
         }
     }
 
+<<<<<<< HEAD
     private void tulisLog(String teks) {
         areaLog.append(teks + "\n");
         areaLog.setCaretPosition(areaLog.getDocument().getLength());
+=======
+    private void hentikanThreadAktif() {
+        if (daduThreadAktif != null && daduThreadAktif.isAlive()) {
+            daduThreadAktif.batalkan();
+        }
+        if (gerakThreadAktif != null && gerakThreadAktif.isAlive()) {
+            gerakThreadAktif.batalkan();
+        }
+        sedangAnimasi = false;
+>>>>>>> c756d2c7abe86ec82a2e9df3cdc8506647bdacc4
     }
 }

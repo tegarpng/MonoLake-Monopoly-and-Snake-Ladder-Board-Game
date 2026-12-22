@@ -3,8 +3,13 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import javax.swing.*;
+
+import model.PetakKartu;
 import model.PetakNegara;
+import model.PetakPajak;
+import model.PetakTransportasi;
 import model.PetakUjung;
+import model.PetakUtilitas;
 
 public class MonoLakeBoardPanel extends JPanel {
     public static final int JUMLAH_PETAK = 40;
@@ -16,7 +21,11 @@ public class MonoLakeBoardPanel extends JPanel {
     private final int[] posisiPlayer;
     private final Color[] warnaPlayer;
     private final PetakNegara[] petakNegara = new PetakNegara[JUMLAH_PETAK];
+    private final PetakPajak[] petakPajak = new PetakPajak[JUMLAH_PETAK];
+    private final PetakUtilitas[] petakUtilitas = new PetakUtilitas[JUMLAH_PETAK];
     private final PetakUjung[] petakUjung = new PetakUjung[JUMLAH_PETAK];
+    private final PetakKartu[] petakKartu = new PetakKartu[JUMLAH_PETAK];
+    private final PetakTransportasi[] petakTransportasi = new PetakTransportasi[JUMLAH_PETAK];
 
     private int petakHover = -1;
     private Consumer<Integer> onPetakDiklik;
@@ -39,6 +48,18 @@ public class MonoLakeBoardPanel extends JPanel {
         }
         for (PetakUjung petak : PetakUjung.buatPetakUjung()) {
             petakUjung[petak.getNomorPetak()] = petak;
+        }
+        for (PetakUtilitas petak : PetakUtilitas.buatPetakUtilitas()) {
+            petakUtilitas[petak.getNomorPetak()] = petak;
+        }
+        for (PetakPajak petak : PetakPajak.buatPetakPajak()) {
+            petakPajak[petak.getNomorPetak()] = petak;
+        }
+        for (PetakKartu petak : PetakKartu.buatPetakKartu()) {
+            petakKartu[petak.getNomorPetak()] = petak;
+        }
+        for (PetakTransportasi petak : PetakTransportasi.buatDaftarPetakTransportasi()) {
+            petakTransportasi[petak.getNomorPetak()] = petak;
         }
 
         MouseAdapter mouseHandler = new MouseAdapter() {
@@ -241,6 +262,10 @@ public class MonoLakeBoardPanel extends JPanel {
         g2.fillRect(r.x, r.y, r.width, r.height);
 
         PetakNegara data = petakNegara[index];
+        PetakPajak dataP = petakPajak[index];
+        PetakUtilitas dataU = petakUtilitas[index];
+        PetakTransportasi dataT = petakTransportasi[index];
+        PetakKartu dataK = petakKartu[index];
         PetakUjung ujung = petakUjung[index];
         Color strip = warnaStripDiatur[index]
             ? warnaStripOverride[index]
@@ -263,6 +288,14 @@ public class MonoLakeBoardPanel extends JPanel {
             gambarLabelPetak(g2, data.getNama(), data.getHarga(), r, index);
         }else if(ujung != null){
             gambarLabelPetak(g2, ujung.getNama(), ujung.getNomorPetak(), r, index);
+        }else if(dataP != null){
+            gambarLabelPetak(g2, dataP.getNama(), dataP.getPajak(), r, index);
+        }else if(dataU != null){
+            gambarLabelPetak(g2, dataU.getNama(), dataU.getHarga(), r, index);
+        }else if(dataT != null){
+            gambarLabelPetak(g2, dataT.getNama(), dataT.getHarga(), r, index);
+        }else if(dataK != null){
+            gambarLabelPetak(g2, dataK.getNama(), dataK.getNomorPetak(), r, index);
         }
 
         int pemilik = pemilikDummy[index];
@@ -275,7 +308,7 @@ public class MonoLakeBoardPanel extends JPanel {
         g2.setStroke(new BasicStroke(hover ? 2.5f : 1.5f));
         g2.drawRect(r.x, r.y, r.width, r.height);
 
-        if (data == null && ujung == null) {
+        if (data == null && ujung == null && dataP == null && dataU == null && dataT == null && dataK == null) {
             g2.setColor(new Color(65, 65, 65));
             g2.setFont(new Font("SansSerif", Font.BOLD, 11));
             String label = "#" + index;
@@ -307,8 +340,7 @@ public class MonoLakeBoardPanel extends JPanel {
         int fontSize = Math.max(7, Math.min(9, Math.min(areaTeks.width / 5, areaTeks.height / 5)));
         g2.setFont(new Font("SansSerif", Font.BOLD, fontSize));
             FontMetrics metrics = g2.getFontMetrics();
-            boolean tampilHarga = petakUjung[index] == null
-                && !nama.toLowerCase().contains("pajak");
+            boolean tampilHarga = petakUjung[index] == null && !nama.toLowerCase().contains("kesempatan") && !nama.toLowerCase().contains("dana umum");
             int jumlahBaris = tampilHarga ? 2 : 1;
             int y = areaTeks.y + Math.max(metrics.getAscent(),
                 (areaTeks.height - metrics.getHeight() * jumlahBaris) / 2 + metrics.getAscent());
