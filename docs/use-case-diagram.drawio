@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T15:00:00.000Z" agent="MonoLake-UML" version="24.7.17">
+  <diagram id="usecase-monolake" name="Use Case Diagram Mono-Lake">
+    <mxGraphModel dx="1420" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Use Case Diagram — Aplikasi Board Game Mono-Lake (Monopoli &amp; Ular Tangga)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#173859;" vertex="1" parent="1">
+          <mxGeometry x="240" y="15" width="800" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- System Boundary -->
+        <mxCell id="sys" value="Sistem Aplikasi Mono-Lake" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontSize=14;fontStyle=1;fillColor=#F8FAFC;strokeColor=#173859;strokeWidth=2;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="220" y="55" width="820" height="820" as="geometry" />
+        </mxCell>
+
+        <!-- Actor Left: Pemain -->
+        <mxCell id="act_player" value="Pemain&#xa;(2–4 Orang)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;fillColor=#DAE8FC;strokeColor=#1E4E79;" vertex="1" parent="1">
+          <mxGeometry x="80" y="390" width="45" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Actor Right: Database -->
+        <mxCell id="act_db" value="Database MySQL&#xa;(monolake_db)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;fillColor=#D5E8D4;strokeColor=#2D6A4F;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="420" width="45" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Persiapan -->
+        <mxCell id="uc_mode" value="Memilih Mode Permainan&#xa;(Monopoli / Ular Tangga)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1E4E79;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="100" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_jml" value="Memilih Jumlah Pemain&#xa;(2, 3, atau 4 Orang)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E4E79;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="85" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_nama" value="Mengisi Nama Pemain&#xa;(InputNamaPlayerPanel)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E4E79;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="815" y="85" width="195" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_map" value="Memilih Map Ular Tangga&#xa;(3 Variasi Map)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#B7791F;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="165" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_tutor" value="Melihat Cara Bermain&#xa;Ular Tangga" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#B7791F;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="815" y="165" width="195" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Bermain Utama -->
+        <mxCell id="uc_dadu" value="Mengocok Dadu &amp; Menggerakkan&#xa;Bidak (Animasi Thread)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1E4E79;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="255" width="220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_info" value="Melihat Rincian Petak&#xa;(DialogInfoPetak)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#1E4E79;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="355" width="210" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_beli" value="Membeli / Lelang Properti&#xa;(DialogProperti)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FCE8E6;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="570" y="255" width="205" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_kelola" value="Mengelola Properti&#xa;(Bangun Rumah/Hotel &amp; Hipotek)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FCE8E6;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="445" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_aksi" value="Bayar Sewa / Pajak &amp; Ambil Kartu&#xa;(Dana Umum / Kesempatan)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FCE8E6;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="570" y="345" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_penjara" value="Keluar Penjara&#xa;(Doubles / Denda / Kartu Bebas)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FCE8E6;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="540" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_snake" value="Naik Tangga / Turun Ular&#xa;&amp; Cek Pemenang (Petak 100)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#B7791F;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="570" y="435" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Database & Riwayat -->
+        <mxCell id="uc_simpan" value="Menyimpan Sesi, Pemenang &amp;&#xa;Transaksi Properti (DAO Async)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#2D6A4F;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="785" y="545" width="225" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_riwayat" value="Melihat Riwayat Sesi &amp; Data&#xa;Properti (HalamanRiwayat)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#2D6A4F;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="705" width="235" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_muat" value="Memuat Data dari MySQL&#xa;(MuatRiwayatThread)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2D6A4F;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="785" y="705" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Associations: Pemain -> Use Cases -->
+        <mxCell id="e_p1" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="act_player" target="uc_mode"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_p2" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="act_player" target="uc_dadu"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_p3" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="act_player" target="uc_info"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_p4" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="act_player" target="uc_kelola"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_p5" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="act_player" target="uc_penjara"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_p6" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.2;" edge="1" parent="1" source="act_player" target="uc_riwayat"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Include / Extend Relationships -->
+        <mxCell id="inc_jml" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#1E4E79;fontSize=10;" edge="1" parent="1" source="uc_mode" target="uc_jml"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inc_nama" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#1E4E79;fontSize=10;" edge="1" parent="1" source="uc_jml" target="uc_nama"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ext_map" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#B7791F;fontSize=10;" edge="1" parent="1" source="uc_map" target="uc_mode"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ext_tut" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#B7791F;fontSize=10;" edge="1" parent="1" source="uc_tutor" target="uc_map"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="ext_beli" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#B85450;fontSize=10;" edge="1" parent="1" source="uc_beli" target="uc_dadu"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ext_aksi" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#B85450;fontSize=10;" edge="1" parent="1" source="uc_aksi" target="uc_dadu"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ext_snake" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#B7791F;fontSize=10;" edge="1" parent="1" source="uc_snake" target="uc_dadu"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="inc_sim1" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#2D6A4F;fontSize=10;" edge="1" parent="1" source="uc_beli" target="uc_simpan"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inc_sim2" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#2D6A4F;fontSize=10;" edge="1" parent="1" source="uc_kelola" target="uc_simpan"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inc_sim3" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#2D6A4F;fontSize=10;" edge="1" parent="1" source="uc_snake" target="uc_simpan"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inc_muat" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#2D6A4F;fontSize=10;" edge="1" parent="1" source="uc_riwayat" target="uc_muat"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Associations: Use Cases -> Database MySQL -->
+        <mxCell id="e_db1" style="endArrow=none;html=1;strokeColor=#2D6A4F;strokeWidth=1.2;" edge="1" parent="1" source="uc_simpan" target="act_db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_db2" style="endArrow=none;html=1;strokeColor=#2D6A4F;strokeWidth=1.2;" edge="1" parent="1" source="uc_muat" target="act_db"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

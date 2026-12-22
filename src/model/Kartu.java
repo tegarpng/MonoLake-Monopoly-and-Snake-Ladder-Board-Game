@@ -15,11 +15,24 @@ public abstract class Kartu {
         this.deskripsi = deskripsi;
     }
 
+    public static String konversiTipeEfek(int kode) {
+        switch (kode) {
+            case 1: return "TAMBAH_UANG";
+            case 2: return "KURANG_UANG";
+            case 3: return "MAJU_KE_PETAK";
+            case 4: return "MUNDUR_PETAK";
+            case 5: return "MASUK_PENJARA";
+            case 6: return "KELUAR_PENJARA";
+            case 7: return "BAYAR_PER_BANGUNAN";
+            default: return "TAMBAH_UANG";
+        }
+    }
+
     public abstract String getKategori();
 
     public String efekKartu(MonopolyPlayer p) {
         String hasil = jalankanEfekDasar(p);
-        return "[" + getKategori() + "] " + judul + ": " + deskripsi + hasil;
+        return "[" + getKategori() + "] " + judul + "\n" + deskripsi + hasil;
     }
 
     protected String jalankanEfekDasar(MonopolyPlayer p) {

@@ -1,3 +1,4 @@
+import database.GameSessionDAO;
 import java.awt.*;
 import java.util.Random;
 import javax.swing.*;
@@ -27,6 +28,8 @@ public class SnakeGameBoard extends JPanel {
     private final ImageIcon[] gambarDadu = new ImageIcon[6];
 
     private final Random acak = new Random();
+    private final GameSessionDAO sessionDAO = new GameSessionDAO();
+    private final int idSessionAktif;
     private int giliran = 0;
     private volatile boolean sibuk = false;     // true saat dadu/bidak sedang bergerak
     private volatile boolean selesai = false;   // true jika sudah ada pemenang
@@ -57,9 +60,11 @@ public class SnakeGameBoard extends JPanel {
         add(panelBoard, BorderLayout.CENTER);
         add(buatPanelSamping(), BorderLayout.EAST);
 
+        this.idSessionAktif = sessionDAO.buatSesi("ULAR_TANGGA", mapIndex + 1, this.jumlahPlayer);
+
         panelPapan.setGiliranAktif(giliran);
         refreshInfo();
-        tulisLog("Map: " + map.getNama() + " (" + map.getTingkat() + ")");
+        tulisLog("Sesi #" + idSessionAktif + " | Map: " + map.getNama() + " (" + map.getTingkat() + ")");
         tulisLog("Giliran pertama: " + namaPlayer(0));
     }
 
@@ -276,6 +281,7 @@ public class SnakeGameBoard extends JPanel {
     }
 
     private void tampilkanPemenang(int pemenang) {
+        sessionDAO.updatePemenang(idSessionAktif, namaPlayer(pemenang));
         StringBuilder sb = new StringBuilder();
         sb.append(namaPlayer(pemenang)).append(" MENANG!\n");
         sb.append("Sampai di petak 100 dengan ").append(player[pemenang].getJumlahLempar())

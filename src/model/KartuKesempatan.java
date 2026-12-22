@@ -2,7 +2,7 @@ package model;
 
 public class KartuKesempatan extends Kartu {
 	public KartuKesempatan(int id, String judul, String deskripsi, int tipeEfek, int nilai) {
-        super(id, judul, judul, deskripsi, nilai);
+        super(id, judul, konversiTipeEfek(tipeEfek), deskripsi, nilai);
     }
 
 	@Override
@@ -13,7 +13,7 @@ public class KartuKesempatan extends Kartu {
     @Override
     public String efekKartu(MonopolyPlayer p) {
         String hasil = jalankanEfekDasar(p);
-        return "[Kesempatan] " + hasil;
+        return "[Kesempatan] " + judul + "\n" + deskripsi + hasil;
     }
 
     public static KartuKesempatan[] buatKartuDanaUmum(){

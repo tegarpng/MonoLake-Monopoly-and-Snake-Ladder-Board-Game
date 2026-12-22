@@ -22,8 +22,8 @@ public class PetakPajak extends Petak{
 
 	public static PetakPajak[] buatPetakPajak(){
 		return new PetakPajak[]{
-			new PetakPajak(4, "Pajak Jalan", 20000),
-			new PetakPajak(38, "Pajak Istimewa", 10000)
+			new PetakPajak(4, "Pajak Jalan", 2000),
+			new PetakPajak(38, "Pajak Istimewa", 1000)
 		};
 	}
 }

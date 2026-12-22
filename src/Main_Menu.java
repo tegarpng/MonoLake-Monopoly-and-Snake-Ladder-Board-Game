@@ -148,13 +148,19 @@ public class Main_Menu extends JPanel {
 	}
 
 	private JPanel buatFooter() {
-		JPanel panelBawah = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+		JPanel panelBawah = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
 		panelBawah.setOpaque(false);
 
 		JLabel catatan = new JLabel("MonoLake Studio • Lokal Multiplayer");
 		catatan.setFont(new Font("SansSerif", Font.PLAIN, 13));
 		catatan.setForeground(TEXT_MUTED);
 		panelBawah.add(catatan);
+
+		JButton tombolRiwayat = new JButton("Riwayat & Data DB");
+		tombolRiwayat.setFocusPainted(false);
+		tombolRiwayat.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		tombolRiwayat.addActionListener(e -> this.frame.bukaRiwayat());
+		panelBawah.add(tombolRiwayat);
 
 		return panelBawah;
 	}

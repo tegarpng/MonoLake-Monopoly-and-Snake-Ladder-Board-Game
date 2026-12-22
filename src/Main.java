@@ -1,3 +1,4 @@
+import database.DatabaseHelper;
 import java.awt.*;
 import javax.swing.*;
 
@@ -11,6 +12,7 @@ public class Main extends JFrame {
 	private SnakeMenu halamanSnake;
 	private SnakeGameBoard boardSnake;
 	private InputNamaPlayerPanel halamanInputNama;
+	private HalamanRiwayat halamanRiwayat;
 	private volatile Thread threadMasukGame;
 
 	static final Color[] DEFAULT_WARNA_PLAYER = {
@@ -21,6 +23,8 @@ public class Main extends JFrame {
 	};
 
 	public Main() {
+		DatabaseHelper.siapkanDatabase();
+
 		cardLayout = new CardLayout();
 		panelUtama = new JPanel();
 		panelUtama.setLayout(cardLayout);
@@ -28,10 +32,12 @@ public class Main extends JFrame {
 		halaman = new Main_Menu(this);
 		halamanMonopoly = new MonoPolyMenu(this);
 		halamanSnake = new SnakeMenu(this);
+		halamanRiwayat = new HalamanRiwayat(this);
 
 		panelUtama.add(halaman, "main menu");
 		panelUtama.add(halamanMonopoly, "monopoly");
 		panelUtama.add(halamanSnake, "snake");
+		panelUtama.add(halamanRiwayat, "riwayat");
 
 		setTitle("Mono-Lake");
 		setSize(960, 720);
@@ -99,6 +105,12 @@ public class Main extends JFrame {
 
 	public void bukaSnake() {
 		cardLayout.show(panelUtama, "snake");
+	}
+
+	public void bukaRiwayat() {
+		int idAktif = (boardMonopoly != null) ? boardMonopoly.getIdSessionAktif() : 0;
+		halamanRiwayat.muatData(idAktif);
+		cardLayout.show(panelUtama, "riwayat");
 	}
 
 	public void bukaInputNamaSnake(int mapIndex, int jumlahPlayer) {

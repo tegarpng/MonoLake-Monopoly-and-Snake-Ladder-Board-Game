@@ -1,14 +1,13 @@
+import database.GameSessionDAO;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.*;
-import model.Kartu;
-import model.KartuDanaUmum;
-import model.KartuKesempatan;
-import model.MonopolyPlayer;
+import model.*;
 import thread.DaduThread;
 import thread.GerakBidakThread;
+import thread.SimpanTransaksiTask;
 
 public class MonoPolyBoard extends JPanel {
     private JPanel panelBoard;
@@ -40,6 +39,11 @@ public class MonoPolyBoard extends JPanel {
     private final ImageIcon[] dadu = new ImageIcon[6];
     private JTextArea areaLog;
     private final Random acak = new Random();
+    private final BankMonopoli bank = new BankMonopoli();
+    private final GameSessionDAO sessionDAO = new GameSessionDAO();
+    private int idSessionAktif = 0;
+    private int totalDaduTerakhir = 2;
+    private boolean gameSelesai = false;
 
     private final Color[] warnaPlayer = {
         new Color(215, 69, 69),   // merah
@@ -122,6 +126,9 @@ public class MonoPolyBoard extends JPanel {
             }
         });
         panelSampingAtas.add(kembali);
+        JButton tombolRiwayat = new JButton("Riwayat DB");
+        tombolRiwayat.addActionListener(e -> this.frame.bukaRiwayat());
+        panelSampingAtas.add(tombolRiwayat);
 
         // Buat card pemain sesuai jumlahnya
         for (int i = 0; i < this.jumlahPlayer; i++) {
@@ -140,10 +147,11 @@ public class MonoPolyBoard extends JPanel {
             scroll.setBorder(BorderFactory.createTitledBorder("Log Aktivitas"));
             panelSampingBawah.add(scroll);
 
-        perbaruiTampilanGiliran();
+        this.idSessionAktif = sessionDAO.buatSesi("MONOPOLI", null, this.jumlahPlayer);
 
-            updateGiliran();
-            tulisLog("Giliran pertama: " + labelNama[pemainAktif].getText());
+        perbaruiTampilanGiliran();
+        tulisLog("=== MONOPOLI SESI #" + idSessionAktif + " ===");
+        tulisLog("Giliran pertama: " + labelNama[pemainAktif].getText());
 
             add(panelBoard, BorderLayout.CENTER);
             add(panelSamping, BorderLayout.EAST);
@@ -198,12 +206,13 @@ public class MonoPolyBoard extends JPanel {
         tombolCek[i] = new JButton("Properti");
 
         final int idx = i;
-        pemain[i] = new MonopolyPlayer(nama, "Bidak " + (i + 1), warna, 2500);
+        pemain[i] = new MonopolyPlayer(nama, "Bidak " + (i + 1), warna, MonopolyPlayer.MODAL_AWAL);
         tombolKartu[i] = new JButton("Pakai Kartu");
         tombolKartu[i].setMargin(new Insets(1, 2, 1, 2));
         tombolKartu[i].setVisible(false);
         tombolKartu[i].addActionListener(e -> pakaiKartu(idx));
         tombolKocok[i].addActionListener(e -> kocokDadu(idx));
+        tombolCek[i].addActionListener(e -> bukaDaftarProperti(idx));
 
         tombolKocok[i].setMargin(new Insets(2, 6, 2, 6));
         tombolCek[i].setMargin(new Insets(2, 6, 2, 6));
@@ -238,7 +247,8 @@ public class MonoPolyBoard extends JPanel {
             (d1, d2) -> {
                 labelDadu1[idx].setIcon(dadu[d1 - 1]);
                 labelDadu2[idx].setIcon(dadu[d2 - 1]);
-                boolean kembar = (d1 == 6 && d2 == 6);
+                boolean kembar = (d1 == d2);
+                totalDaduTerakhir = d1 + d2;
                 tulisLog(labelNama[idx].getText() + " dapat dadu " + d1 + " + " + d2 + " = " + (d1 + d2));
                 if (pemain[idx].isDiPenjara()) {
                     lemparDiPenjara(idx, d1 + d2, kembar);
@@ -269,22 +279,48 @@ public class MonoPolyBoard extends JPanel {
 
     private void perbaruiTampilanGiliran() {
         for (int i = 0; i < this.jumlahPlayer; i++) {
-            boolean giliranAktif = (i == pemainAktif);
+            MonopolyPlayer p = pemain[i];
+            boolean giliranAktif = (i == pemainAktif && !gameSelesai && !p.isBangkrut());
             panelPlayer[i].setBorder(BorderFactory.createLineBorder(
                 giliranAktif ? Color.YELLOW : Color.BLACK,
                 giliranAktif ? 3 : 2
             ));
             tombolKocok[i].setVisible(giliranAktif);
             tombolKocok[i].setEnabled(giliranAktif && !sedangAnimasi);
-            tombolCek[i].setVisible(giliranAktif);
+            tombolCek[i].setVisible(!p.isBangkrut());
+            tombolCek[i].setEnabled(!sedangAnimasi);
 
-            MonopolyPlayer p = pemain[i];
             tombolKartu[i].setVisible(giliranAktif && p.isDiPenjara() && p.isPunyaKartuBebasPenjara());
             tombolKartu[i].setEnabled(!sedangAnimasi);
             labelBebas[i].setText("Bebas Penjara : " + (p.isPunyaKartuBebasPenjara() ? 1 : 0));
-            labelUang[i].setText(String.format(new java.util.Locale("id", "ID"), "$%,d", p.getUang())
-                + (p.isDiPenjara() ? "  (PENJARA)" : ""));
+            labelProperti[i].setText("Properti : " + p.getDaftarAset().size());
+            String tag = p.isBangkrut() ? " (BANGKRUT)" : (p.isDiPenjara() ? " (PENJARA)" : "");
+            labelUang[i].setText(DialogProperti.formatDolar(p.getUang()) + tag);
         }
+    }
+
+    public int getIdSessionAktif() {
+        return idSessionAktif;
+    }
+
+    private void bukaDaftarProperti(int idx) {
+        if (sedangAnimasi || pemain[idx].isBangkrut()) return;
+        DialogProperti.tampilkanDaftarProperti(
+            frame,
+            pemain[idx],
+            bank,
+            panelMonoPoly.getSemuaPetak(),
+            aset -> {
+                simpanKeDatabaseAsync(aset);
+                tulisLog("Update " + aset.getNama() + " milik " + pemain[idx].getNama() + " disimpan ke DB.");
+                perbaruiTampilanGiliran();
+            }
+        );
+        perbaruiTampilanGiliran();
+    }
+
+    private void simpanKeDatabaseAsync(PetakAset aset) {
+        new Thread(new SimpanTransaksiTask(idSessionAktif, aset, null), "SimpanTransaksiThread").start();
     }
 
     private void pakaiKartu(int idx) {
@@ -316,33 +352,124 @@ public class MonoPolyBoard extends JPanel {
     }
 
     private void gantiGiliran() {
-        pemainAktif = (pemainAktif + 1) % jumlahPlayer;
+        int cek = 0;
+        do {
+            pemainAktif = (pemainAktif + 1) % jumlahPlayer;
+            cek++;
+        } while (pemain[pemainAktif].isBangkrut() && cek <= jumlahPlayer);
         tulisLog("Giliran: " + labelNama[pemainAktif].getText());
     }
 
-    /** Petak 30 dan kartu yang berhubungan dengan penjara. */
-    private void cekPenjara(int idx, int posisi) {
-        String nama = labelNama[idx].getText();
-        Kartu[] dek = null;
-        if (posisi == 7 || posisi == 22 || posisi == 36) {
-            dek = KartuKesempatan.buatKartuDanaUmum();
-        } else if (posisi == 2 || posisi == 17 || posisi == 33) {
-            dek = KartuDanaUmum.buatKartuDanaUmum();
-        }
-        boolean masuk = posisi == 30;
-        if (dek != null) {
-            Kartu kartu = dek[acak.nextInt(dek.length)];
-            tulisLog(nama + " mengambil kartu: " + kartu.getJudul());
-            if (kartu.getJudul().equals("Bebas dari Penjara")) {
-                pemain[idx].setPunyaKartuBebasPenjara(true);
+    private void prosesMendaratDiPetak(int idx, int posisi) {
+        MonopolyPlayer p = pemain[idx];
+        p.setPosisi(posisi);
+        Petak petak = panelMonoPoly.getPetak(posisi);
+        if (petak == null) return;
+
+        if (petak instanceof PetakAset) {
+            PetakAset aset = (PetakAset) petak;
+            if (aset.bisaDibeli()) {
+                boolean beli = DialogProperti.tampilkanBeli(frame, aset, p);
+                if (beli && aset.beliProperti(p)) {
+                    panelMonoPoly.setPemilik(aset.getNomorPetak(), idx);
+                    simpanKeDatabaseAsync(aset);
+                    tulisLog(p.getNama() + " membeli " + aset.getNama() + " (" + DialogProperti.formatDolar(aset.getHarga()) + ").");
+                } else {
+                    tulisLog(p.getNama() + " menolak membeli. LELANG dibuka!");
+                    DialogProperti.HasilLelang hl = DialogProperti.tampilkanLelang(frame, aset, pemain);
+                    if (hl != null && aset.beliDenganHarga(hl.pemenang, hl.harga)) {
+                        int idxMenang = cariIndexPemain(hl.pemenang);
+                        panelMonoPoly.setPemilik(aset.getNomorPetak(), idxMenang);
+                        simpanKeDatabaseAsync(aset);
+                        tulisLog("LELANG dimenangkan " + hl.pemenang.getNama() + " (" + DialogProperti.formatDolar(hl.harga) + ").");
+                    } else {
+                        tulisLog("Tidak ada penawar, " + aset.getNama() + " tetap milik Bank.");
+                    }
+                }
+            } else if (aset.getOwner() != p && !aset.isTerhipotek()) {
+                int sewa = aset.hitungSewa(totalDaduTerakhir, panelMonoPoly.getSemuaPetak());
+                MonopolyPlayer pemilik = aset.getOwner();
+                int bayar = Math.min(p.getUang(), sewa);
+                boolean cukup = p.kurangiUang(sewa);
+                pemilik.tambahUang(bayar);
+                tulisLog(p.getNama() + " bayar sewa " + DialogProperti.formatDolar(sewa) + " ke " + pemilik.getNama() + ".");
+                if (!cukup) {
+                    tanganiKebangkrutan(idx, pemilik);
+                }
             }
-            masuk = kartu.getJudul().equals("Masuk Penjara");
-        }
-        if (masuk) {
-            pemain[idx].masukPenjara();
+        } else if (petak instanceof PetakPajak) {
+            int biaya = ((PetakPajak) petak).getPajak();
+            boolean cukup = p.kurangiUang(biaya);
+            tulisLog(p.getNama() + " membayar " + petak.getNama() + " " + DialogProperti.formatDolar(biaya) + ".");
+            if (!cukup) {
+                tanganiKebangkrutan(idx, null);
+            }
+        } else if (petak instanceof PetakKartu) {
+            Kartu[] dek = (posisi == 7 || posisi == 22 || posisi == 36)
+                ? KartuKesempatan.buatKartuDanaUmum()
+                : KartuDanaUmum.buatKartuDanaUmum();
+            if (dek != null && dek.length > 0) {
+                Kartu kartu = dek[acak.nextInt(dek.length)];
+                String efek = kartu.efekKartu(p);
+                panelMonoPoly.setPosisiPlayer(idx, p.getPosisi());
+                tulisLog(efek.replace("\n", " "));
+                JOptionPane.showMessageDialog(this, efek, "Kartu " + kartu.getKategori(), JOptionPane.INFORMATION_MESSAGE);
+            }
+        } else if (posisi == 30) {
+            p.masukPenjara();
             panelMonoPoly.setPosisiPlayer(idx, MonopolyPlayer.POSISI_PENJARA);
-            tulisLog(nama + " masuk penjara!");
+            tulisLog(p.getNama() + " masuk penjara!");
         }
+    }
+
+    private int cariIndexPemain(MonopolyPlayer target) {
+        for (int i = 0; i < jumlahPlayer; i++) {
+            if (pemain[i] == target) return i;
+        }
+        return -1;
+    }
+
+    private void tanganiKebangkrutan(int idx, MonopolyPlayer kreditur) {
+        MonopolyPlayer bangkrut = pemain[idx];
+        bangkrut.setBangkrut(true);
+        int idxKreditur = (kreditur == null) ? -1 : cariIndexPemain(kreditur);
+        for (PetakAset aset : new ArrayList<>(bangkrut.getDaftarAset())) {
+            if (aset instanceof PetakNegara) {
+                ((PetakNegara) aset).resetBangunan(bank);
+            }
+            aset.lepasKepemilikan();
+            if (kreditur != null) {
+                aset.setOwner(kreditur);
+                kreditur.tambahAset(aset);
+            }
+            panelMonoPoly.setPemilik(aset.getNomorPetak(), idxKreditur);
+            simpanKeDatabaseAsync(aset);
+        }
+        tulisLog("!!! " + bangkrut.getNama() + " BANGKRUT!");
+        JOptionPane.showMessageDialog(this, bangkrut.getNama() + " dinyatakan BANGKRUT!", "Bangkrut", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private boolean cekPemenang() {
+        List<MonopolyPlayer> aktif = new ArrayList<>();
+        for (MonopolyPlayer mp : pemain) {
+            if (!mp.isBangkrut()) aktif.add(mp);
+        }
+        if (aktif.size() == 1) {
+            MonopolyPlayer pemenang = aktif.get(0);
+            gameSelesai = true;
+            sedangAnimasi = false;
+            sessionDAO.updatePemenang(idSessionAktif, pemenang.getNama());
+            tulisLog("=== PEMENANG: " + pemenang.getNama() + " ===");
+            perbaruiTampilanGiliran();
+            JOptionPane.showMessageDialog(
+                this,
+                "Selamat! " + pemenang.getNama() + " memenangkan Monopoli!\nSaldo akhir: " + DialogProperti.formatDolar(pemenang.getUang()),
+                "Permainan Selesai",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+            return true;
+        }
+        return false;
     }
 
     private void hentikanThreadAktif() {
@@ -369,19 +496,26 @@ public class MonoPolyBoard extends JPanel {
             posisiBaru -> panelMonoPoly.setPosisiPlayer(idx, posisiBaru),
             () -> {
                 sedangAnimasi = false;
-                String nama = labelNama[idx].getText();
-                int posisiAkhir = panelMonoPoly.getPosisiPlayer(idx);
-                if (posisiAkhir < langkah) {
-                    tulisLog(nama + " melewati START");
+                try {
+                    String nama = labelNama[idx].getText();
+                    int posisiAkhir = panelMonoPoly.getPosisiPlayer(idx);
+                    if (posisiAkhir < langkah) {
+                        pemain[idx].tambahUang(MonopolyPlayer.GAJI_START);
+                        tulisLog(nama + " melewati START (+$" + MonopolyPlayer.GAJI_START + ")");
+                    }
+                    tulisLog(nama + " berhenti di " + panelMonoPoly.getNamaPetak(posisiAkhir));
+                    prosesMendaratDiPetak(idx, posisiAkhir);
+                    if (cekPemenang()) {
+                        return;
+                    }
+                    if (kembar && !pemain[idx].isDiPenjara() && !pemain[idx].isBangkrut()) {
+                        tulisLog(nama + " dapat dadu kembar, lempar lagi!");
+                    } else {
+                        gantiGiliran();
+                    }
+                } finally {
+                    perbaruiTampilanGiliran();
                 }
-                tulisLog(nama + " berhenti di " + panelMonoPoly.getNamaPetak(posisiAkhir));
-                if (kembar) {
-                tulisLog(labelNama[idx].getText() + " dapat dadu 6 & 6, lanjut main!");
-                cekPenjara(idx, posisiAkhir);
-                } else {
-                    gantiGiliran();
-                }
-                perbaruiTampilanGiliran();
             }
         );
         gerakThreadAktif.start();

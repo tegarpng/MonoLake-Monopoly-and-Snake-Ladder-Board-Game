@@ -115,12 +115,18 @@ public class MonoLakeBoardPanel extends JPanel {
         return petakUjung[index];
     }
 
-    public String getNamaPetak(int index) {
-        if (petakNegara[index] != null) {
-            return petakNegara[index].getNama();
+    public model.Petak[] getSemuaPetak() {
+        model.Petak[] semua = new model.Petak[JUMLAH_PETAK];
+        for (int i = 0; i < JUMLAH_PETAK; i++) {
+            semua[i] = getPetak(i);
         }
-        if (petakUjung[index] != null) {
-            return petakUjung[index].getNama();
+        return semua;
+    }
+
+    public String getNamaPetak(int index) {
+        model.Petak p = getPetak(index);
+        if (p != null) {
+            return p.getNama();
         }
         return "petak #" + index;
     }
