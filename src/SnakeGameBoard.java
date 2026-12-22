@@ -68,21 +68,22 @@ public class SnakeGameBoard extends JPanel {
     }
 
     private void muatGambarDadu() {
+        String[] kandidatFolder = {
+            "asset/",
+            "../asset/",
+            "MonoLake-Monopoly-and-Snake-Ladder-Board-Game/asset/"
+        };
         for (int x = 0; x < 6; x++) {
             String namaFile = (x + 1) + ".png";
-            java.io.File f1 = new java.io.File("asset/" + namaFile);
-            java.io.File f2 = new java.io.File("../asset/" + namaFile);
-            java.net.URL url = getClass().getResource("/asset/" + namaFile);
-
-            if (f1.exists()) {
-                gambarDadu[x] = new ImageIcon(f1.getAbsolutePath());
-            } else if (f2.exists()) {
-                gambarDadu[x] = new ImageIcon(f2.getAbsolutePath());
-            } else if (url != null) {
-                gambarDadu[x] = new ImageIcon(url);
-            } else {
-                gambarDadu[x] = buatGambarDadu(x + 1);
+            ImageIcon ikon = null;
+            for (String folder : kandidatFolder) {
+                java.io.File file = new java.io.File(folder + namaFile);
+                if (file.exists()) {
+                    ikon = new ImageIcon(file.getAbsolutePath());
+                    break;
+                }
             }
+            gambarDadu[x] = (ikon != null) ? ikon : new ImageIcon("asset/" + namaFile);
         }
     }
 
