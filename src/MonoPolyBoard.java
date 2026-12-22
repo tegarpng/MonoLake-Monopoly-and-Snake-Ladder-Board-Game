@@ -3,6 +3,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.*;
+import model.Kartu;
+import model.KartuDanaUmum;
+import model.KartuKesempatan;
+import model.MonopolyPlayer;
 import thread.DaduThread;
 import thread.GerakBidakThread;
 
@@ -30,6 +34,8 @@ public class MonoPolyBoard extends JPanel {
     private JLabel[] labelDadu2;
     private JButton[] tombolKocok;
     private JButton[] tombolCek;
+    private JButton[] tombolKartu;
+    private MonopolyPlayer[] pemain;
 
     private final ImageIcon[] dadu = new ImageIcon[6];
     private JTextArea areaLog;
@@ -56,6 +62,8 @@ public class MonoPolyBoard extends JPanel {
         labelDadu2 = new JLabel[this.jumlahPlayer];
         tombolKocok = new JButton[this.jumlahPlayer];
         tombolCek = new JButton[this.jumlahPlayer];
+        tombolKartu = new JButton[this.jumlahPlayer];
+        pemain = new MonopolyPlayer[this.jumlahPlayer];
 
         // 1. Area utama di sebelah kiri
         panelBoard = new JPanel(new BorderLayout());
@@ -184,16 +192,22 @@ public class MonoPolyBoard extends JPanel {
         tombolCek[i] = new JButton("Properti");
 
         final int idx = i;
+        pemain[i] = new MonopolyPlayer(nama, "Bidak " + (i + 1), warna, 2500);
+        tombolKartu[i] = new JButton("Pakai Kartu");
+        tombolKartu[i].setMargin(new Insets(1, 2, 1, 2));
+        tombolKartu[i].setVisible(false);
+        tombolKartu[i].addActionListener(e -> pakaiKartu(idx));
         tombolKocok[i].addActionListener(e -> kocokDadu(idx));
 
         tombolKocok[i].setMargin(new Insets(2, 6, 2, 6));
         tombolCek[i].setMargin(new Insets(2, 6, 2, 6));
 
-        JPanel panelTombol = new JPanel(new GridLayout(2, 1, 0, 6));
+        JPanel panelTombol = new JPanel(new GridLayout(3, 1, 0, 4));
         panelTombol.setBackground(warna);
         panelTombol.setPreferredSize(new Dimension(92, 0));
         panelTombol.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 8));
         panelTombol.add(tombolKocok[i]);
+        panelTombol.add(tombolKartu[i]);
         panelTombol.add(tombolCek[i]);
 
         card.add(panelDadu, BorderLayout.WEST);
@@ -208,6 +222,7 @@ public class MonoPolyBoard extends JPanel {
         }
         sedangAnimasi = true;
         tombolKocok[idx].setEnabled(false);
+        tombolKartu[idx].setEnabled(false);
 
         daduThreadAktif = new DaduThread(
             (d1, d2) -> {
@@ -219,7 +234,11 @@ public class MonoPolyBoard extends JPanel {
                 labelDadu2[idx].setIcon(dadu[d2 - 1]);
                 boolean kembar = (d1 == 6 && d2 == 6);
                 tulisLog(labelNama[idx].getText() + " dapat dadu " + d1 + " + " + d2 + " = " + (d1 + d2));
-                gerakkanBidak(idx, d1 + d2, kembar);
+                if (pemain[idx].isDiPenjara()) {
+                    lemparDiPenjara(idx, d1 + d2, kembar);
+                } else {
+                    gerakkanBidak(idx, d1 + d2, kembar);
+                }
             }
         );
         daduThreadAktif.start();
@@ -252,6 +271,71 @@ public class MonoPolyBoard extends JPanel {
             tombolKocok[i].setVisible(giliranAktif);
             tombolKocok[i].setEnabled(giliranAktif && !sedangAnimasi);
             tombolCek[i].setVisible(giliranAktif);
+
+            MonopolyPlayer p = pemain[i];
+            tombolKartu[i].setVisible(giliranAktif && p.isDiPenjara() && p.isPunyaKartuBebasPenjara());
+            tombolKartu[i].setEnabled(!sedangAnimasi);
+            labelBebas[i].setText("Bebas Penjara : " + (p.isPunyaKartuBebasPenjara() ? 1 : 0));
+            labelUang[i].setText(String.format(new java.util.Locale("id", "ID"), "$%,d", p.getUang())
+                + (p.isDiPenjara() ? "  (PENJARA)" : ""));
+        }
+    }
+
+    private void pakaiKartu(int idx) {
+        if (sedangAnimasi || idx != pemainAktif || !pemain[idx].gunakanKartuBebasPenjara()) {
+            return;
+        }
+        tulisLog(labelNama[idx].getText() + " memakai kartu dan bebas. Silakan kocok dadu.");
+        perbaruiTampilanGiliran();
+    }
+
+    private void lemparDiPenjara(int idx, int langkah, boolean kembar) {
+        MonopolyPlayer p = pemain[idx];
+        String nama = labelNama[idx].getText();
+        p.tambahGiliranDiPenjara();
+        if (kembar) {
+            tulisLog(nama + " dapat dadu kembar, bebas dari penjara!");
+        } else if (p.getGiliranDiPenjara() >= 3) {
+            p.kurangiUang(MonopolyPlayer.DENDA_PENJARA);
+            tulisLog(nama + " gagal 3 kali, bayar denda $" + MonopolyPlayer.DENDA_PENJARA + " lalu bebas.");
+        } else {
+            tulisLog(nama + " tetap di penjara (percobaan " + p.getGiliranDiPenjara() + "/3).");
+            sedangAnimasi = false;
+            gantiGiliran();
+            perbaruiTampilanGiliran();
+            return;
+        }
+        p.keluarPenjara();
+        gerakkanBidak(idx, langkah, false);
+    }
+
+    private void gantiGiliran() {
+        pemainAktif = (pemainAktif + 1) % jumlahPlayer;
+        tulisLog("Giliran: " + labelNama[pemainAktif].getText());
+    }
+
+    /** Petak 30 dan kartu yang berhubungan dengan penjara. */
+    private void cekPenjara(int idx, int posisi) {
+        String nama = labelNama[idx].getText();
+        Kartu[] dek = null;
+        if (posisi == 7 || posisi == 22 || posisi == 36) {
+            dek = KartuKesempatan.buatKartuDanaUmum();
+        } else if (posisi == 2 || posisi == 17 || posisi == 33) {
+            dek = KartuDanaUmum.buatKartuDanaUmum();
+        }
+        boolean masuk = posisi == 30;
+        if (dek != null) {
+            Kartu kartu = dek[acak.nextInt(dek.length)];
+            tulisLog(nama + " mengambil kartu: " + kartu.getJudul());
+            if (kartu.getJudul().equals("Bebas dari Penjara")) {
+                pemain[idx].setPunyaKartuBebasPenjara(true);
+            }
+            masuk = kartu.getJudul().equals("Masuk Penjara");
+        }
+        if (masuk) {
+            pemain[idx].masukPenjara();
+            panelMonoPoly.setPosisiPlayer(idx, MonopolyPlayer.POSISI_PENJARA);
+            tulisLog(nama + " masuk penjara!");
         }
     }
 
@@ -287,9 +371,9 @@ public class MonoPolyBoard extends JPanel {
                 tulisLog(nama + " berhenti di " + panelMonoPoly.getNamaPetak(posisiAkhir));
                 if (kembar) {
                 tulisLog(labelNama[idx].getText() + " dapat dadu 6 & 6, lanjut main!");
+                cekPenjara(idx, posisiAkhir);
                 } else {
-                    pemainAktif = (pemainAktif + 1) % jumlahPlayer;
-                    tulisLog("Giliran: " + labelNama[pemainAktif].getText());
+                    gantiGiliran();
                 }
                 perbaruiTampilanGiliran();
             }

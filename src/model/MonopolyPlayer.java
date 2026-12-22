@@ -84,6 +84,16 @@ public class MonopolyPlayer extends Player {
         this.giliranDiPenjara = 0;
     }
 
+    /** Memakai kartu bebas penjara. False jika tidak di penjara atau tidak punya kartu. */
+    public boolean gunakanKartuBebasPenjara() {
+        if (!diPenjara || !punyaKartuBebasPenjara) {
+            return false;
+        }
+        punyaKartuBebasPenjara = false;
+        keluarPenjara();
+        return true;
+    }
+
     public int getGiliranDiPenjara() {
         return giliranDiPenjara;
     }
