@@ -7,8 +7,6 @@ public class DialogInfoPetak extends JDialog {
 
     public DialogInfoPetak(Frame owner, Petak petak) {
         super(owner, "Rincian Petak — " + petak.getNama(), true);
-        setSize(400, (petak instanceof PetakNegara) ? 430 : 300);
-        setLocationRelativeTo(owner);
         setResizable(false);
 
         JPanel root = new JPanel(new BorderLayout(10, 10));
@@ -109,6 +107,9 @@ public class DialogInfoPetak extends JDialog {
         root.add(footer, BorderLayout.SOUTH);
 
         setContentPane(root);
+        pack();
+        setSize(Math.max(410, getWidth()), getHeight() + 8);
+        setLocationRelativeTo(owner);
     }
 
     private void tambahBaris(JPanel parent, String kiri, String kanan) {
