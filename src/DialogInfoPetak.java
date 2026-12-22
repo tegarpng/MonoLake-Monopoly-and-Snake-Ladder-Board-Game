@@ -108,14 +108,14 @@ public class DialogInfoPetak extends JDialog {
 
         setContentPane(root);
         pack();
-        setSize(Math.max(410, getWidth()), getHeight() + 8);
+        setSize(Math.max(420, getWidth() + 20), getHeight() + 24);
         setLocationRelativeTo(owner);
     }
 
     private void tambahBaris(JPanel parent, String kiri, String kanan) {
-        JPanel row = new JPanel(new BorderLayout(8, 0));
+        JPanel row = new JPanel(new BorderLayout(12, 0));
         row.setOpaque(false);
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        row.setBorder(BorderFactory.createEmptyBorder(2, 0, 2, 0));
 
         JLabel l1 = new JLabel(kiri);
         l1.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
