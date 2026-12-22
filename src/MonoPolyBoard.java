@@ -1,14 +1,14 @@
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import javax.swing.*;
-import java.util.List;
-import thread.DaduThread;
-import thread.GerakBidakThread;
 import model.Kartu;
 import model.KartuDanaUmum;
 import model.KartuKesempatan;
 import model.MonopolyPlayer;
+import thread.DaduThread;
+import thread.GerakBidakThread;
 
 public class MonoPolyBoard extends JPanel {
     private JPanel panelBoard;
@@ -238,7 +238,7 @@ public class MonoPolyBoard extends JPanel {
             (d1, d2) -> {
                 labelDadu1[idx].setIcon(dadu[d1 - 1]);
                 labelDadu2[idx].setIcon(dadu[d2 - 1]);
-                boolean kembar = (d1 == d2);
+                boolean kembar = (d1 == 6 && d2 == 6);
                 tulisLog(labelNama[idx].getText() + " dapat dadu " + d1 + " + " + d2 + " = " + (d1 + d2));
                 if (pemain[idx].isDiPenjara()) {
                     lemparDiPenjara(idx, d1 + d2, kembar);
@@ -375,9 +375,9 @@ public class MonoPolyBoard extends JPanel {
                     tulisLog(nama + " melewati START");
                 }
                 tulisLog(nama + " berhenti di " + panelMonoPoly.getNamaPetak(posisiAkhir));
+                if (kembar) {
+                tulisLog(labelNama[idx].getText() + " dapat dadu 6 & 6, lanjut main!");
                 cekPenjara(idx, posisiAkhir);
-                if (kembar && !pemain[idx].isDiPenjara()) {
-                    tulisLog(nama + " dapat dadu kembar, kocok lagi!");
                 } else {
                     gantiGiliran();
                 }
