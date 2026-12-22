@@ -7,7 +7,7 @@ public abstract class Kartu {
     protected final String tipeEfek;
     protected final int nilai;
 
-    protected Kartu(int id, String judul, String tipeEfek, int nilai, String deskripsi) {
+    protected Kartu(int id, String judul, String tipeEfek, String deskripsi, int nilai) {
         this.id = id;
         this.judul = judul;
         this.tipeEfek = tipeEfek;
