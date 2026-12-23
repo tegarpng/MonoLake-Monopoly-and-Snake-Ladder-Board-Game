@@ -41,7 +41,9 @@ public abstract class Kartu {
                 p.tambahUang(nilai);
                 break;
             case "KURANG_UANG":
-                return bayar(p, nilai);
+            case "BAYAR_PER_BANGUNAN":
+                // Pembayaran diproses papan permainan lewat hitungTagihan()
+                break;
             case "MAJU_KE_PETAK":
                 p.pindahKe(nilai, true);
                 break;
@@ -54,23 +56,28 @@ public abstract class Kartu {
             case "KELUAR_PENJARA":
                 p.setPunyaKartuBebasPenjara(true);
                 break;
-            case "BAYAR_PER_BANGUNAN":
-                return bayar(p, nilai * hitungBangunan(p));
             default:
                 throw new IllegalStateException("Tipe efek tidak dikenal: " + tipeEfek);
         }
         return "";
     }
 
-    private String bayar(MonopolyPlayer p, int jumlah) {
-        return p.kurangiUang(jumlah) ? "" : " (Uang tidak cukup!)";
+    /** Jumlah yang harus dibayar pemain karena kartu ini (0 jika bukan kartu bayar). */
+    public int hitungTagihan(MonopolyPlayer p) {
+        if ("KURANG_UANG".equals(tipeEfek)) {
+            return nilai;
+        }
+        if ("BAYAR_PER_BANGUNAN".equals(tipeEfek)) {
+            return nilai * hitungBangunan(p);
+        }
+        return 0;
     }
 
     private int hitungBangunan(MonopolyPlayer p) {
         int total = 0;
         for (PetakAset a : p.getDaftarAset()) {
             if (a instanceof PetakNegara) {
-                total += ((PetakNegara) a).getJumlahRumah();
+                total += ((PetakNegara) a).getLevelBangunan(); // hotel = 5 bangunan
             }
         }
         return total;
