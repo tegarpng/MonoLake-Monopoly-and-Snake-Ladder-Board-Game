@@ -92,45 +92,6 @@ public class SnakeGameBoard extends JPanel {
         }
     }
 
-    /** Fallback: menggambar ikon dadu 46x46 secara langsung jika asset PNG tidak terbaca. */
-    private ImageIcon buatGambarDadu(int angka) {
-        int s = 46;
-        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(
-            s, s, java.awt.image.BufferedImage.TYPE_INT_ARGB
-        );
-        Graphics2D g = img.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        g.setColor(Color.WHITE);
-        g.fillRoundRect(1, 1, s - 3, s - 3, 10, 10);
-        g.setColor(new Color(50, 50, 50));
-        g.setStroke(new BasicStroke(2f));
-        g.drawRoundRect(1, 1, s - 3, s - 3, 10, 10);
-
-        int d = 8;
-        int l = 8, m = 19, r = 30;
-        g.setColor(new Color(30, 30, 30));
-        if (angka == 1 || angka == 3 || angka == 5) {
-            g.fillOval(m, m, d, d);
-        }
-        if (angka >= 2) {
-            g.fillOval(l, l, d, d);
-            g.fillOval(r, r, d, d);
-        }
-        if (angka >= 4) {
-            g.fillOval(r, l, d, d);
-            g.fillOval(l, r, d, d);
-        }
-        if (angka == 6) {
-            g.fillOval(l, m, d, d);
-            g.fillOval(r, m, d, d);
-        }
-
-        g.dispose();
-        return new ImageIcon(img);
-    }
-
-
     private JPanel buatPanelSamping() {
         JPanel samping = new JPanel(new BorderLayout(0, 6));
         samping.setPreferredSize(new Dimension(300, 0));
@@ -219,8 +180,6 @@ public class SnakeGameBoard extends JPanel {
         card.add(panelTombol, BorderLayout.EAST);
         return card;
     }
-
-
 
     private void kocok(int i) {
         if (sibuk || selesai || i != giliran) {
@@ -347,7 +306,7 @@ public class SnakeGameBoard extends JPanel {
         }
     }
 
-    /** Thread 2: bidak berjalan per petak, lalu naik tangga / turun ular / kembali ke awal. */
+    /** Thread 2: bidak berjalan per petak (memantul jika melebihi 100), lalu naik tangga / turun ular. */
     private class ThreadGerak extends Thread {
         private final int pemain;
         private final int dadu;
@@ -367,33 +326,42 @@ public class SnakeGameBoard extends JPanel {
                 int dari = p.getPosisi();
                 tulisLog(p.getNama() + " dapat dadu " + dadu);
 
-                if (p.melebihiFinish(dadu)) {
-                    // dadu melebihi petak finish -> balik ke awal
-                    tulisLog(p.getNama() + " melebihi petak 100, kembali ke START!");
-                    Thread.sleep(400);
-                    panelPapan.animasiLompat(pemain, dari, SnakePlayer.POSISI_START);
-                    p.kembaliKeAwal();
-                } else {
-                    int tujuan = dari + dadu;
-                    panelPapan.animasiJalan(pemain, dari, tujuan);   // jalan petak demi petak
-                    p.setPosisi(tujuan);
-                    SwingUtilities.invokeLater(SnakeGameBoard.this::refreshInfo);
+                int tujuan = dari + dadu;
 
-                    int lompat = map.cariTujuan(tujuan);
-                    if (lompat != -1) {
-                        if (map.isTangga(tujuan)) {
-                            tulisLog(p.getNama() + " naik tangga: " + tujuan + " -> " + lompat);
-                        } else {
-                            tulisLog(p.getNama() + " dimakan ular: " + tujuan + " -> " + lompat);
-                        }
-                        Thread.sleep(450);
-                        panelPapan.animasiLompat(pemain, tujuan, lompat); // langsung ke petak tujuan
-                        p.setPosisi(lompat);
+                if (tujuan > SnakePlayer.POSISI_FINISH) {
+                    // kelebihan dadu -> maju sampai 100, lalu mundur sebanyak sisanya
+                    int finish = SnakePlayer.POSISI_FINISH;
+                    tujuan = finish - (tujuan - finish);
+
+                    if (dari < finish) {
+                        panelPapan.animasiJalan(pemain, dari, finish);
                     }
-                    if (p.getPosisi() == SnakePlayer.POSISI_FINISH) {
-                        p.setMenang(true);
+                    tulisLog(p.getNama() + " melebihi petak 100, mundur ke petak " + tujuan);
+                    for (int petak = finish; petak > tujuan; petak--) {
+                        panelPapan.animasiLompat(pemain, petak, petak - 1); // mundur per petak
                     }
+                } else {
+                    panelPapan.animasiJalan(pemain, dari, tujuan);   // jalan petak demi petak
                 }
+
+                p.setPosisi(tujuan);
+                SwingUtilities.invokeLater(SnakeGameBoard.this::refreshInfo);
+
+                int lompat = map.cariTujuan(tujuan);
+                if (lompat != -1) {
+                    if (map.isTangga(tujuan)) {
+                        tulisLog(p.getNama() + " naik tangga: " + tujuan + " -> " + lompat);
+                    } else {
+                        tulisLog(p.getNama() + " dimakan ular: " + tujuan + " -> " + lompat);
+                    }
+                    Thread.sleep(450);
+                    panelPapan.animasiLompat(pemain, tujuan, lompat); // langsung ke petak tujuan
+                    p.setPosisi(lompat);
+                }
+                if (p.getPosisi() == SnakePlayer.POSISI_FINISH) {
+                    p.setMenang(true);
+                }
+
                 Thread.sleep(250);
                 if (aktif) {
                     SwingUtilities.invokeLater(() -> akhiriGiliran(pemain));
